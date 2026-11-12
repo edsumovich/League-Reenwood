@@ -194,60 +194,6 @@ function parseCSVRow(line) {
 
 
 
-// ── SUPABASE CONFIG ───────────────────────────────────────────
-const SUPABASE_URL    = "https://uhriltxrpyzwmfdfyguy.supabase.co";
-const SUPABASE_KEY    = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVocmlsdHhycHl6d21mZGZ5Z3V5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1NDE5MTAsImV4cCI6MjA5NDExNzkxMH0.ne0q-OSiFcy-xd_wPR9vpAfN18_52pfzs5CFU73KhDA";
-const DEFAULT_PASS    = "reenwood2026";
-const ADMIN_PASS      = "reenwood_admin_2026";
-const TABLE           = "franchise_data";
-
-// Simple hash — not cryptographic but good enough for fantasy football
-async function hashPass(str) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
-}
-
-// Supabase REST helpers
-async function sbGet(franchiseId) {
-  const url = SUPABASE_URL + "/rest/v1/" + TABLE + "?franchise_id=eq." + encodeURIComponent(franchiseId) + "&select=*";
-  const res = await fetch(url, {
-    method: "GET",
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json",
-      "Accept": "application/json",
-    }
-  });
-  if (!res.ok) throw new Error("Supabase GET failed: " + res.status);
-  const data = await res.json();
-  return Array.isArray(data) && data.length > 0 ? data[0] : null;
-}
-
-async function sbUpdate(franchiseId, fields) {
-  const url = SUPABASE_URL + "/rest/v1/" + TABLE + "?franchise_id=eq." + encodeURIComponent(franchiseId);
-  const res = await fetch(url, {
-    method: "PATCH",
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json",
-      "Accept": "application/json",
-      "Prefer": "return=minimal"
-    },
-    body: JSON.stringify(Object.assign({}, fields, { updated_at: new Date().toISOString() }))
-  });
-  if (!res.ok) { const t = await res.text(); throw new Error("Supabase PATCH failed: " + res.status + " " + t.slice(0,100)); }
-  return true;
-}
-
-async function sbGetAll() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=franchise_id,franchise_name,password_set&order=franchise_name`, {
-    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
-  });
-  return res.ok ? await res.json() : [];
-}
-
 // ── MFL DATA HOOK ─────────────────────────────────────────────
 // MFL API access is blocked cross-origin — franchises are hardcoded,
 // rosters are entered manually per franchise.
@@ -318,20 +264,43 @@ function usePlayerPool() {
 }
 
 const SEED = [
-  {id:"s1",  name:"Dak Prescott",      pos:"QB",     team:"DAL", salary:13600, years:0, rookie:false, taxi:false, ir:false, removed:false, starter:true},
-  {id:"s2",  name:"Bengals",           pos:"TmQB", team:"CIN", salary:600,   years:3, rookie:false, taxi:false, ir:false, removed:false, starter:true},
-  {id:"s3",  name:"Derrick Henry",     pos:"RB",     team:"BAL", salary:22200, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:true},
-  {id:"s4",  name:"Blake Corum",       pos:"RB",     team:"LAR", salary:8000,  years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
-  {id:"s5",  name:"JK Dobbins",        pos:"RB",     team:"LAC", salary:8100,  years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
-  {id:"s6",  name:"Javonte Williams",  pos:"RB",     team:"DEN", salary:18000, years:0, rookie:false, taxi:false, ir:false, removed:false, starter:false},
-  {id:"s7",  name:"Cam Skattebo",      pos:"RB",     team:"NYG", salary:11500, years:4, rookie:true,  taxi:false, ir:false, removed:false, starter:false},
-  {id:"s8",  name:"David Montgomery",  pos:"RB",     team:"DET", salary:10200, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
-  {id:"s9",  name:"Puka Nacua",        pos:"WR",     team:"LAR", salary:33500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:true},
-  {id:"s10", name:"Amon Ra St. Brown", pos:"WR",     team:"DET", salary:31900, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:true},
-  {id:"s11", name:"Drake London",      pos:"WR",     team:"ATL", salary:24500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
-  {id:"s12", name:"Tyler Warren",      pos:"TE",     team:"IND", salary:24600, years:4, rookie:true,  taxi:false, ir:false, removed:false, starter:true},
-  {id:"s13", name:"Isaiah Likely",     pos:"TE",     team:"BAL", salary:7100,  years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
-  {id:"s14", name:"Brenton Strange",   pos:"TE",     team:"JAX", salary:7500,  years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s1", name:"Sam Howell", pos:"QB", team:"DAL", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s2", name:"Marcus Mariota", pos:"QB", team:"WAS", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s3", name:"Joe Milton", pos:"QB", team:"PHI", salary:500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s4", name:"Dak Prescott", pos:"QB", team:"DAL", salary:13600, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s5", name:"Tua Tagovailoa", pos:"QB", team:"ATL", salary:900, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s6", name:"Cincinnati Bengals", pos:"TmQB", team:"CIN", salary:600, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s7", name:"Blake Corum", pos:"RB", team:"LAR", salary:8000, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s8", name:"Emari Demercado", pos:"RB", team:"HOU", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s9", name:"J.K. Dobbins", pos:"RB", team:"DEN", salary:8100, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s10", name:"Derrick Henry", pos:"RB", team:"BAL", salary:21100, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s11", name:"Corey Kiner", pos:"RB", team:"NE", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s12", name:"David Montgomery", pos:"RB", team:"HOU", salary:10200, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s13", name:"Cam Skattebo", pos:"RB", team:"NYG", salary:11500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s14", name:"Javonte Williams", pos:"RB", team:"DAL", salary:18000, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s15", name:"Pat Bryant", pos:"WR", team:"DEN", salary:1600, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s16", name:"Omar Cooper Jr.", pos:"WR", team:"NYJ", salary:7600, years:4, rookie:true, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s17", name:"Jahan Dotson", pos:"WR", team:"ATL", salary:500, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s18", name:"Jauan Jennings", pos:"WR", team:"MIN", salary:4600, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s19", name:"Drake London", pos:"WR", team:"ATL", salary:24500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s20", name:"Darnell Mooney", pos:"WR", team:"NYG", salary:900, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s21", name:"Puka Nacua", pos:"WR", team:"LAR", salary:33500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s22", name:"Amon-Ra St. Brown", pos:"WR", team:"DET", salary:31900, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s23", name:"Nick Westbrook-Ikhine", pos:"WR", team:"IND", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s24", name:"Dawson Knox", pos:"TE", team:"BUF", salary:500, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s25", name:"Charlie Kolar", pos:"TE", team:"LAC", salary:500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s26", name:"Isaiah Likely", pos:"TE", team:"NYG", salary:7100, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s27", name:"Brenton Strange", pos:"TE", team:"JAC", salary:7500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s28", name:"Mason Taylor", pos:"TE", team:"NYJ", salary:1800, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s29", name:"Tyler Warren", pos:"TE", team:"IND", salary:24600, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+  {id:"s30", name:"Malik Davis", pos:"RB", team:"DAL", salary:900, years:2, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+  {id:"s31", name:"Chris Brazzell II", pos:"WR", team:"CAR", salary:3100, years:4, rookie:true, taxi:false, ir:true, removed:false, starter:false},
+  {id:"s32", name:"Jaren Kanak", pos:"TE", team:"TEN", salary:600, years:4, rookie:true, taxi:false, ir:true, removed:false, starter:false},
+  {id:"s33", name:"Quinn Ewers", pos:"QB", team:"JAC", salary:500, years:4, rookie:false, taxi:true, ir:false, removed:false, starter:false},
+  {id:"s34", name:"Lan Larison", pos:"RB", team:"NE", salary:500, years:4, rookie:false, taxi:true, ir:false, removed:false, starter:false},
+  {id:"s35", name:"Phil Mafah", pos:"RB", team:"NYG", salary:500, years:4, rookie:false, taxi:true, ir:false, removed:false, starter:false},
+  {id:"s36", name:"Isaiah Bond", pos:"WR", team:"CLE", salary:500, years:4, rookie:false, taxi:true, ir:false, removed:false, starter:false},
+  {id:"s37", name:"Kaden Wetjen", pos:"WR", team:"PIT", salary:500, years:4, rookie:true, taxi:true, ir:false, removed:false, starter:false},
 ];
 
 // Net Cap Hit column = (salary × years × 0.5) - salary  [can be negative]
@@ -349,7 +318,9 @@ const formatSal = v => {
 };
 
 const POS_COLOR = { QB:"#ff7a7a", TmQB:"#ffb347", RB:"#56ccf2", WR:"#c3b1e1", TE:"#77dd77" };
-const SEED_VERSION = "v11"; // bump when seed data changes
+const SEED_VERSION = "v12"; // bump when the built-in roster below changes
+const SEED_TEAM    = "Puka Nacua Apology Tour"; // the franchise that starts with the built-in roster
+const SALARY_ADJUSTMENTS = { "Puka Nacua Apology Tour": 500 }; // MFL "Salary Adjustments" — counted as a cap penalty
 const savedKey      = t => `rw_saved_${t.toLowerCase().replace(/\s+/g,"_")}`;
 const watchKey      = t => `rw_watch_${t.toLowerCase().replace(/\s+/g,'_')}`;
 const savedWatchKey = t => `rw_savedwatch_${t.toLowerCase().replace(/\s+/g,'_')}`;
@@ -568,31 +539,11 @@ function PlayerForm({ initial, existingNames, onSave, onCancel, isEdit, pool=[],
 function App() {
   const { pool: playerPool, loading: poolLoading, error: poolError } = usePlayerPool();
   const { franchises: mflFranchises, buildRoster, loading: mflLoading, error: mflError } = useMFLData();
-  // Default loginUser to first franchise once MFL data loads
-  const [mflInitialized, setMflInitialized] = useState(false);
   const [screen, setScreen]       = useState("login");
   const [teamName, setTeamName]   = useState("");
-  const [loginUser, setLoginUser] = useState(""); // holds franchise_id
+  const [loginUser, setLoginUser] = useState(""); // selected franchise name
   const [loginErr, setLoginErr]     = useState("");
-  const [loginScreen, setLoginScreen] = useState("main"); // main | reset | admin
-  const [loginPass, setLoginPass]     = useState("");
-  const [newPass1, setNewPass1]       = useState("");
-  const [newPass2, setNewPass2]       = useState("");
-  const [adminPass, setAdminPass]     = useState("");
-  const [adminErr, setAdminErr]       = useState("");
-  const [adminMsg, setAdminMsg]       = useState("");
-  const [adminFranchise, setAdminFranchise] = useState("");
-  const [sbLoading, setSbLoading]     = useState(false);
-  const [isAdmin, setIsAdmin]         = useState(false);
-  const [currentFranchiseId, setCurrentFranchiseId] = useState("");
 
-  // Once MFL franchises load, default to first franchise
-  useEffect(()=>{
-    if (!mflInitialized && mflFranchises.length > 0) {
-      setLoginUser(mflFranchises[0].name);
-      setMflInitialized(true);
-    }
-  },[mflFranchises, mflInitialized]);
 
   const [viewFranchise, setViewFranchise] = useState(null); // {id, name} or null = own team
   const [viewPlayers, setViewPlayers]     = useState([]); // read-only view roster
@@ -663,96 +614,40 @@ function App() {
   }
 
 
-  // ── SUPABASE AUTH ────────────────────────────────────────────
-  async function doLogin() {
+  // ── LOGIN (local only — no database) ─────────────────────────
+  // Everything lives in this browser's localStorage, kept separately per franchise.
+  function doLogin(franchiseName) {
+    const team = (franchiseName || "Guest").trim();
     setLoginErr("");
-    if (!loginUser) { setLoginErr("Select a franchise."); return; }
-    if (!loginPass.trim()) { setLoginErr("Enter your password."); return; }
-    setSbLoading(true);
-    try {
-      const row = await sbGet(loginUser);
-      if (!row) {
-        const hash = await hashPass(loginPass);
-        const defaultHash = await hashPass(DEFAULT_PASS);
-        if (hash !== defaultHash) {
-          setLoginErr("Franchise not found. Check Supabase setup, or use default password.");
-          setSbLoading(false); return;
-        }
-        const franchise = MFL_FALLBACK_FRANCHISES.find(f => f.id === loginUser);
-        const team = franchise ? franchise.name : loginUser;
-        setTeamName(team); setIsAdmin(false);
-        const rawS = localStorage.getItem(savedKey(team));
-        const rawC = localStorage.getItem("rw_cut_" + team.toLowerCase().replace(/\s+/g,"_"));
-        const rawW = localStorage.getItem("rw_watch_" + team.toLowerCase().replace(/\s+/g,"_"));
-        const localPlayers = rawS ? JSON.parse(rawS) : (team === "Puka Nacua Apology Tour" ? SEED.map(p=>({...p})) : []);
-        setSaved(localPlayers); setPlayers(localPlayers);
-        setCutPlayers(rawC ? JSON.parse(rawC) : []);
-        setWatchList(rawW ? JSON.parse(rawW) : []);
-        setIsDirty(false); setCurrentFranchiseId(loginUser); setScreen("app");
-        setSbLoading(false); return;
-      }
-      const hash = await hashPass(loginPass);
-      const defaultHash = await hashPass(DEFAULT_PASS);
-      const storedHash = row.password_hash || defaultHash;
-      if (hash !== storedHash) { setLoginErr("Incorrect password."); setSbLoading(false); return; }
-      if (!row.password_set) { setLoginScreen("reset"); setSbLoading(false); return; }
-      const team = row.franchise_name;
-      setTeamName(team); setIsAdmin(false);
-      const sbPlayers    = Array.isArray(row.players)     ? row.players     : [];
-      const sbCutPlayers = Array.isArray(row.cut_players) ? row.cut_players : [];
-      const sbWatchList  = Array.isArray(row.watch_list)  ? row.watch_list  : [];
-      const initPlayers  = sbPlayers.length > 0 ? sbPlayers : (team === "Puka Nacua Apology Tour" ? SEED.map(p=>({...p})) : []);
-      setSaved(initPlayers); setPlayers(initPlayers);
-      setCutPlayers(sbCutPlayers); setWatchList(sbWatchList);
-      setIsDirty(false); setCurrentFranchiseId(loginUser); setScreen("app");
-    } catch(e) {
-      console.error("Login error:", e);
-      setLoginErr("Connection error — try again.");
+
+    // The built-in roster belongs to SEED_TEAM only. When SEED_VERSION changes it is
+    // reloaded once for that franchise; the watch list and cut list are left alone.
+    if (team === SEED_TEAM && localStorage.getItem(versionKey(team)) !== SEED_VERSION) {
+      localStorage.removeItem(savedKey(team));
+      localStorage.removeItem(workingKey(team));
+      localStorage.setItem(versionKey(team), SEED_VERSION);
     }
-    setSbLoading(false);
+
+    const rawS  = localStorage.getItem(savedKey(team));
+    const rawW  = localStorage.getItem(workingKey(team));
+    const rawC  = localStorage.getItem(cutKey(team));
+    const rawWL = localStorage.getItem(watchKey(team));
+    const rawSW = localStorage.getItem(savedWatchKey(team));
+
+    const startingRoster = team === SEED_TEAM ? SEED.map(p=>({...p})) : [];
+    const sv = rawS ? JSON.parse(rawS) : startingRoster;
+    const wp = rawW ? JSON.parse(rawW) : sv.map(p=>({...p}));
+    const cp = rawC ? JSON.parse(rawC) : [];
+    const wl = rawWL ? JSON.parse(rawWL) : (rawSW ? JSON.parse(rawSW) : []);
+    if (!rawS) localStorage.setItem(savedKey(team), JSON.stringify(sv));
+
+    setTeamName(team);
+    setSaved(sv); setPlayers(wp); setCutPlayers(cp); setWatchList(wl);
+    setIsDirty(JSON.stringify(wp) !== JSON.stringify(sv));
+    setScreen("app");
   }
 
-  async function doResetPassword() {
-    setLoginErr("");
-    if (!newPass1.trim()) { setLoginErr("Enter a new password."); return; }
-    if (newPass1 !== newPass2) { setLoginErr("Passwords don't match."); return; }
-    if (newPass1.length < 6) { setLoginErr("Password must be at least 6 characters."); return; }
-    setSbLoading(true);
-    try {
-      const hash = await hashPass(newPass1);
-      await sbUpdate(loginUser, { password_hash: hash, password_set: true });
-      const row = await sbGet(loginUser);
-      const team = row.franchise_name;
-      setTeamName(team); setIsAdmin(false);
-      const sbPlayers    = Array.isArray(row.players)     ? row.players     : [];
-      const sbCutPlayers = Array.isArray(row.cut_players) ? row.cut_players : [];
-      const sbWatchList  = Array.isArray(row.watch_list)  ? row.watch_list  : [];
-      const initPlayers  = sbPlayers.length > 0 ? sbPlayers : (team === "Puka Nacua Apology Tour" ? SEED.map(p=>({...p})) : []);
-      setSaved(initPlayers); setPlayers(initPlayers);
-      setCutPlayers(sbCutPlayers); setWatchList(sbWatchList);
-      setIsDirty(false); setCurrentFranchiseId(loginUser);
-      setLoginScreen("main"); setNewPass1(""); setNewPass2(""); setScreen("app");
-    } catch(e) { setLoginErr("Error saving password — try again."); }
-    setSbLoading(false);
-  }
-
-  async function doAdminLogin() {
-    setAdminErr("");
-    const hash = await hashPass(adminPass);
-    const adminHash = await hashPass(ADMIN_PASS);
-    if (hash !== adminHash) { setAdminErr("Incorrect admin password."); return; }
-    setIsAdmin(true); setLoginScreen("admin"); setAdminPass("");
-  }
-
-  async function doAdminResetPass() {
-    if (!adminFranchise) { setAdminErr("Select a franchise."); return; }
-    setSbLoading(true);
-    await sbUpdate(adminFranchise, { password_hash: null, password_set: false });
-    setAdminMsg("Password reset. They will be prompted to set a new one on next login.");
-    setSbLoading(false);
-  }
-
-  function doLogout() { setScreen("login"); setLoginErr(""); setLoginPass(""); setPlayers([]); setSaved([]); setCutPlayers([]); setWatchList([]); setTeamName(""); setIsDirty(false); setViewFranchise(null); setIsAdmin(false); setLoginScreen("main"); setCurrentFranchiseId(""); }
+  function doLogout() { setScreen("login"); setLoginErr(""); setPlayers([]); setSaved([]); setCutPlayers([]); setWatchList([]); setTeamName(""); setIsDirty(false); setViewFranchise(null); }
 
   // CRUD
   function handleAdd(data) { const np=[...players,{id:"p"+Date.now(),removed:false,...data,watch:false}]; updatePlayers(np); setAddOpen(false); showToast(data.temp?`👁 ${data.name} added as hypothetical`:`✓ ${data.name} added`); }
@@ -843,17 +738,10 @@ function App() {
     persist(players, ncp);
     showToast(`${p?.name||"Player"} removed`);
   }
-  async function doSave() {
+  function doSave() {
     const cleaned = players.map(p=>{const c={...p};delete c.removed;return {...c,removed:false};});
-    // Save to Supabase
-    if (currentFranchiseId) {
-      await sbUpdate(currentFranchiseId, {
-        players: cleaned,
-        cut_players: cutPlayers,
-        watch_list: watchList,
-      });
-    }
-    // Also persist locally as cache
+    localStorage.setItem(savedKey(teamName), JSON.stringify(cleaned));
+    localStorage.setItem(savedWatchKey(teamName), JSON.stringify(watchList));
     persist(cleaned, cutPlayers, watchList);
     setSaved(cleaned); setPlayers(cleaned); setIsDirty(false); setSaveOpen(false); setShowRemoved(false);
     showToast("✓ Roster saved");
@@ -861,7 +749,7 @@ function App() {
   function doReset() {
     const r = saved.map(p=>({...p,removed:false}));
     const rawSW = localStorage.getItem(savedWatchKey(teamName));
-    const savedWatch = rawSW ? JSON.parse(rawSW) : [];
+    const savedWatch = rawSW ? JSON.parse(rawSW) : watchList;
     persist(r, [], savedWatch);
     setPlayers(r); setCutPlayers([]); setWatchList(savedWatch); setIsDirty(false); setResetOpen(false); setShowRemoved(false); setStartersOnly(false);
     showToast("↩ Reset to saved","#ffb347");
@@ -883,7 +771,9 @@ function App() {
   const taxiPlayers   = useMemo(()=>displayPlayers.filter(p=>p.taxi&&!p.watch),[displayPlayers]);
   const capUsed       = useMemo(()=>displayPlayers.filter(p=>!p.watch).reduce((s,p)=>s+(p.ir?(p.salary||0)*0.5:(p.salary||0)),0),[displayPlayers]);
   // Cap penalty: sum of cut penalties from cut players list
-  const capPenalty    = useMemo(()=>displayCutPlayers.reduce((s,p)=>s+calcCutPenalty(p),0),[displayCutPlayers]);
+  const cutPenaltyTotal  = useMemo(()=>displayCutPlayers.reduce((s,p)=>s+calcCutPenalty(p),0),[displayCutPlayers]);
+  const salaryAdjustment = SALARY_ADJUSTMENTS[displayTeamName] || 0;
+  const capPenalty       = cutPenaltyTotal + salaryAdjustment;
   // Cap Space = Salary Cap − salaries − cut penalties
   const capSpace      = TOTAL_CAP - capUsed - capPenalty;
   const capPct        = Math.min(100,Math.round(((capUsed+capPenalty)/TOTAL_CAP)*100));
@@ -938,89 +828,41 @@ function App() {
       <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",position:"relative",overflow:"hidden",background:C.bg,padding:16}}>
         <div style={{position:"absolute",inset:0,background:`linear-gradient(135deg,${C.blue2} 0%,${C.blue2} 40%,#0a0f2e 40%,#0a0f2e 60%,${C.red2} 60%,${C.red2} 100%)`,opacity:0.38}}/>
         <div style={{position:"absolute",inset:0,backgroundImage:"radial-gradient(circle,rgba(255,255,255,0.15) 1px,transparent 1px)",backgroundSize:"28px 28px",opacity:0.4}}/>
-        <div style={{position:"relative",width:"100%",maxWidth:420,background:C.surface,border:`1px solid ${C.border}`,borderTop:`4px solid ${loginScreen==="admin"?"#ffb347":C.red}`,padding:"38px 28px 32px",minHeight:320,boxShadow:"0 40px 80px rgba(0,0,0,0.7)",animation:"fadeUp 0.45s ease both"}}>
-          <div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:11,fontWeight:700,letterSpacing:5,textTransform:"uppercase",color:loginScreen==="admin"?"#ffb347":C.red,marginBottom:6}}>League Reenwood</div>
-          <div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:52,fontWeight:900,lineHeight:0.95,color:C.white,textTransform:"uppercase",marginBottom:4,letterSpacing:1,textShadow:"0 2px 12px rgba(0,0,0,0.8)"}}>CAP<br/><span style={{color:loginScreen==="admin"?"#ffb347":C.red}}>{loginScreen==="admin"?"ADMIN":"ROOM"}</span></div>
+        <div style={{position:"relative",width:"100%",maxWidth:420,background:C.surface,border:`1px solid ${C.border}`,borderTop:`4px solid ${C.red}`,padding:"38px 28px 32px",boxShadow:"0 40px 80px rgba(0,0,0,0.7)",animation:"fadeUp 0.45s ease both"}}>
+          <div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:11,fontWeight:700,letterSpacing:5,textTransform:"uppercase",color:C.red,marginBottom:6,textShadow:"0 1px 6px rgba(200,16,46,0.5)"}}>League Reenwood</div>
+          <div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:52,fontWeight:900,lineHeight:0.95,color:C.white,textTransform:"uppercase",marginBottom:4,letterSpacing:1,textShadow:"0 2px 12px rgba(0,0,0,0.8)"}}>CAP<br/><span style={{color:C.red}}>ROOM</span></div>
           <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:C.muted,marginBottom:28}}>2026 SUPERFLEX DYNASTY</div>
           <div style={{height:1,background:C.border,margin:"0 -28px 24px"}}/>
 
-          {/* ── MAIN LOGIN ── */}
-          {loginScreen==="main"&&<>
-            <div style={{marginBottom:14}}>
-              <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:3,textTransform:"uppercase",color:C.muted,marginBottom:7}}>Franchise</div>
-              <select style={{...inputSt,width:"100%",cursor:"pointer"}} value={loginUser} onChange={e=>setLoginUser(e.target.value)}>
-                <option value="">— Select your franchise —</option>
-                {MFL_FALLBACK_FRANCHISES.map(f=>(
-                  <option key={f.id} value={f.id}>{f.name}</option>
-                ))}
-              </select>
-            </div>
-            <div style={{marginBottom:6}}>
-              <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:3,textTransform:"uppercase",color:C.muted,marginBottom:7}}>Password</div>
-              <input style={{...inputSt,width:"100%"}} type="password" value={loginPass} onChange={e=>setLoginPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&doLogin()} placeholder="••••••••"/>
-            </div>
-            {loginErr&&<div style={{fontSize:12,color:"#ff8080",fontFamily:"'Share Tech Mono',monospace",marginBottom:10,marginTop:6}}>{loginErr}</div>}
-            <button onClick={doLogin} disabled={sbLoading||!loginUser} style={{width:"100%",marginTop:16,background:loginUser?C.red:"#1e2d5a",border:"none",color:loginUser?"#fff":C.muted,padding:14,fontFamily:"'Barlow Condensed',sans-serif",fontSize:18,fontWeight:800,letterSpacing:4,textTransform:"uppercase",cursor:loginUser?"pointer":"default"}}>
-              {sbLoading?"Loading…":"Enter Front Office"}
-            </button>
-            <button onClick={()=>{setLoginScreen("adminLogin");setLoginErr("");}} style={{width:"100%",marginTop:10,background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:10,fontFamily:"'Barlow Condensed',sans-serif",fontSize:13,fontWeight:700,letterSpacing:3,textTransform:"uppercase",cursor:"pointer"}}
-              onMouseEnter={e=>{e.currentTarget.style.borderColor="#ffb347";e.currentTarget.style.color="#ffb347";}}
-              onMouseLeave={e=>{e.currentTarget.style.borderColor=C.border;e.currentTarget.style.color=C.muted;}}>
-              Admin Login
-            </button>
-          </>}
+          <div style={{marginBottom:20}}>
+            <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:3,textTransform:"uppercase",color:C.muted,marginBottom:7}}>Select Your Franchise</div>
+            <select style={{...inputSt,width:"100%",cursor:"pointer",marginBottom:10}} value={loginUser} onChange={e=>setLoginUser(e.target.value)}>
+              <option value="">— Pick your franchise —</option>
+              {MFL_FALLBACK_FRANCHISES.map(f=>(
+                <option key={f.id} value={f.name}>{f.name}</option>
+              ))}
+            </select>
+            <button
+              onClick={()=>{ if(!loginUser){setLoginErr("Pick a franchise first.");return;} doLogin(loginUser); }}
+              disabled={!loginUser}
+              style={{width:"100%",background:loginUser?C.red:"#1e2d5a",border:"none",color:loginUser?"#fff":C.muted,padding:14,fontFamily:"'Barlow Condensed',sans-serif",fontSize:18,fontWeight:800,letterSpacing:4,textTransform:"uppercase",cursor:loginUser?"pointer":"default",transition:"all 0.2s"}}
+            >Enter Front Office</button>
+          </div>
 
-          {/* ── FIRST LOGIN — RESET PASSWORD ── */}
-          {loginScreen==="reset"&&<>
-            <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:"#ffb347",marginBottom:20,padding:"10px 14px",background:"rgba(255,179,71,0.08)",border:"1px solid rgba(255,179,71,0.3)"}}>
-              Welcome! Please set a new password for your franchise.
-            </div>
-            <div style={{marginBottom:12}}>
-              <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:3,textTransform:"uppercase",color:C.muted,marginBottom:7}}>New Password</div>
-              <input style={{...inputSt,width:"100%"}} type="password" value={newPass1} onChange={e=>setNewPass1(e.target.value)} placeholder="Min 6 characters"/>
-            </div>
-            <div style={{marginBottom:6}}>
-              <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:3,textTransform:"uppercase",color:C.muted,marginBottom:7}}>Confirm Password</div>
-              <input style={{...inputSt,width:"100%"}} type="password" value={newPass2} onChange={e=>setNewPass2(e.target.value)} onKeyDown={e=>e.key==="Enter"&&doResetPassword()} placeholder="Repeat password"/>
-            </div>
-            {loginErr&&<div style={{fontSize:12,color:"#ff8080",fontFamily:"'Share Tech Mono',monospace",marginBottom:10,marginTop:6}}>{loginErr}</div>}
-            <button onClick={doResetPassword} disabled={sbLoading} style={{width:"100%",marginTop:16,background:C.red,border:"none",color:"#fff",padding:14,fontFamily:"'Barlow Condensed',sans-serif",fontSize:18,fontWeight:800,letterSpacing:4,textTransform:"uppercase",cursor:"pointer"}}>
-              {sbLoading?"Saving…":"Set Password"}
-            </button>
-          </>}
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
+            <div style={{flex:1,height:1,background:C.border}}/>
+            <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:C.muted,letterSpacing:2}}>OR</div>
+            <div style={{flex:1,height:1,background:C.border}}/>
+          </div>
 
-          {/* ── ADMIN LOGIN ── */}
-          {loginScreen==="adminLogin"&&<>
-            <div style={{marginBottom:14}}>
-              <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:3,textTransform:"uppercase",color:C.muted,marginBottom:7}}>Admin Password</div>
-              <input style={{...inputSt,width:"100%"}} type="password" value={adminPass} onChange={e=>setAdminPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&doAdminLogin()} placeholder="••••••••"/>
-            </div>
-            {adminErr&&<div style={{fontSize:12,color:"#ff8080",fontFamily:"'Share Tech Mono',monospace",marginBottom:10}}>{adminErr}</div>}
-            <button onClick={doAdminLogin} style={{width:"100%",marginTop:4,background:"#7a5c00",border:"none",color:"#ffb347",padding:14,fontFamily:"'Barlow Condensed',sans-serif",fontSize:18,fontWeight:800,letterSpacing:4,textTransform:"uppercase",cursor:"pointer"}}>Enter Admin</button>
-            <button onClick={()=>{setLoginScreen("main");setAdminErr("");setAdminPass("");}} style={{width:"100%",marginTop:10,background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:10,fontFamily:"'Barlow Condensed',sans-serif",fontSize:13,fontWeight:700,letterSpacing:2,textTransform:"uppercase",cursor:"pointer"}}>← Back</button>
-          </>}
+          <button
+            onClick={()=>doLogin("Guest")}
+            style={{width:"100%",background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:12,fontFamily:"'Barlow Condensed',sans-serif",fontSize:16,fontWeight:700,letterSpacing:3,textTransform:"uppercase",cursor:"pointer"}}
+            onMouseEnter={e=>{e.currentTarget.style.borderColor=C.offwhite;e.currentTarget.style.color=C.offwhite;}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor=C.border;e.currentTarget.style.color=C.muted;}}
+          >Continue as Guest</button>
 
-          {/* ── ADMIN PANEL ── */}
-          {loginScreen==="admin"&&<>
-            <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:"#ffb347",marginBottom:20,padding:"10px 14px",background:"rgba(255,179,71,0.08)",border:"1px solid rgba(255,179,71,0.3)"}}>
-              Admin access. Select a franchise to reset their password.
-            </div>
-            <div style={{marginBottom:12}}>
-              <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:3,textTransform:"uppercase",color:C.muted,marginBottom:7}}>Franchise</div>
-              <select style={{...inputSt,width:"100%",cursor:"pointer"}} value={adminFranchise} onChange={e=>setAdminFranchise(e.target.value)}>
-                <option value="">— Select franchise —</option>
-                {MFL_FALLBACK_FRANCHISES.map(f=>(
-                  <option key={f.id} value={f.id}>{f.name}</option>
-                ))}
-              </select>
-            </div>
-            {adminErr&&<div style={{fontSize:12,color:"#ff8080",fontFamily:"'Share Tech Mono',monospace",marginBottom:10}}>{adminErr}</div>}
-            {adminMsg&&<div style={{fontSize:11,color:"#77dd77",fontFamily:"'Share Tech Mono',monospace",marginBottom:10,padding:"8px 12px",background:"rgba(119,221,119,0.08)",border:"1px solid rgba(119,221,119,0.2)"}}>{adminMsg}</div>}
-            <button onClick={doAdminResetPass} disabled={sbLoading||!adminFranchise} style={{width:"100%",marginTop:4,background:adminFranchise?"#7a5c00":"#1e2d5a",border:"none",color:adminFranchise?"#ffb347":C.muted,padding:14,fontFamily:"'Barlow Condensed',sans-serif",fontSize:16,fontWeight:800,letterSpacing:3,textTransform:"uppercase",cursor:adminFranchise?"pointer":"default"}}>
-              {sbLoading?"Resetting…":"Reset Password to Default"}
-            </button>
-            <button onClick={()=>{setLoginScreen("main");setAdminMsg("");setAdminErr("");setAdminFranchise("");}} style={{width:"100%",marginTop:10,background:"transparent",border:`1px solid ${C.border}`,color:C.muted,padding:10,fontFamily:"'Barlow Condensed',sans-serif",fontSize:13,fontWeight:700,letterSpacing:2,textTransform:"uppercase",cursor:"pointer"}}>← Back</button>
-          </>}
+          {loginErr&&<div style={{fontSize:12,color:"#ff8080",fontFamily:"'Share Tech Mono',monospace",marginTop:10,textAlign:"center"}}>{loginErr}</div>}
         </div>
       </div>
     </>
@@ -1063,7 +905,7 @@ function App() {
           {activePlayers.length>ACTIVE_MAX&&<Alert type="danger" icon="🚨">ROSTER OVER LIMIT — {activePlayers.length}/{ACTIVE_MAX} — cut {activePlayers.length-ACTIVE_MAX}</Alert>}
           {activePlayers.length===ACTIVE_MAX&&<Alert type="warn" icon="⚠️">ROSTER FULL — at {ACTIVE_MAX}-player limit</Alert>}
           {taxiPlayers.length>TAXI_MAX&&<Alert type="danger" icon="🚨">TAXI OVER LIMIT — {taxiPlayers.length}/{TAXI_MAX}</Alert>}
-          {cutPlayers.length>0&&<Alert type="warn" icon="✂️">{`${cutPlayers.length} cut player${cutPlayers.length>1?"s":""} — ${formatSal(capPenalty)} in dead cap`}</Alert>}
+          {cutPlayers.length>0&&<Alert type="warn" icon="✂️">{`${cutPlayers.length} cut player${cutPlayers.length>1?"s":""} — ${formatSal(cutPenaltyTotal)} in dead cap`}</Alert>}
           {tempCount>0&&<Alert type="info" icon="🔮">{`${tempCount} hypothetical player${tempCount>1?"s":""} in cap simulation`}</Alert>}
         </div>
 
@@ -1255,9 +1097,9 @@ function App() {
         )}
 
         {/* CUT PLAYERS TABLE */}
-        {displayCutPlayers.length>0&&(
+        {(displayCutPlayers.length>0||salaryAdjustment>0)&&(
           <div style={{marginBottom:12}}>
-            <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:2,textTransform:"uppercase",color:C.muted,marginBottom:8}}>Dead Cap — Cut Players</div>
+            <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:2,textTransform:"uppercase",color:C.muted,marginBottom:8}}>Cap Penalties</div>
             <div style={{background:C.surface,border:`1px solid ${C.border}`}}>
               <table style={{width:"100%",borderCollapse:"collapse"}}>
                 <thead>
@@ -1269,6 +1111,17 @@ function App() {
                   </tr>
                 </thead>
                 <tbody>
+                  {salaryAdjustment>0&&(
+                    <tr style={{borderBottom:`1px solid ${displayCutPlayers.length>0?C.border:"transparent"}`,borderLeft:`3px solid ${C.muted}`}}>
+                      <td style={{padding:"8px 10px",verticalAlign:"middle"}}>
+                        <div style={{fontFamily:"'Barlow',sans-serif",fontWeight:600,fontSize:13,color:C.offwhite}}>Salary Adjustment</div>
+                        <div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:C.muted}}>MFL salary adjustment</div>
+                      </td>
+                      <td style={{padding:"8px 8px",textAlign:"right",verticalAlign:"middle",fontFamily:"'Share Tech Mono',monospace",fontSize:12,color:C.muted}}>—</td>
+                      <td style={{padding:"8px 8px",textAlign:"right",verticalAlign:"middle",fontFamily:"'Share Tech Mono',monospace",fontSize:12,color:"#ff8888",fontWeight:600}}>{formatSal(salaryAdjustment)}</td>
+                      <td/>
+                    </tr>
+                  )}
                   {displayCutPlayers.map((p,i)=>{
                     const pen=calcCutPenalty(p);
                     return(
@@ -1412,7 +1265,7 @@ function App() {
           <div style={{fontSize:28,marginBottom:10}}>💾</div>
           <div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:22,fontWeight:900,letterSpacing:2,textTransform:"uppercase",color:"#6ea4e8",marginBottom:8}}>Save Roster?</div>
           <p style={{color:C.muted,fontSize:13,lineHeight:1.7,marginBottom:10}}>Are you sure? This becomes the new saved state — Reset will revert to this point.</p>
-          {cutPlayers.length>0&&<div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:"#90c8ff",background:"rgba(74,144,217,0.08)",border:"1px solid rgba(74,144,217,0.2)",padding:"8px 12px",marginBottom:14}}>{cutPlayers.length} cut player(s) with {formatSal(capPenalty)} in dead cap will be saved</div>}
+          {cutPlayers.length>0&&<div style={{fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:"#90c8ff",background:"rgba(74,144,217,0.08)",border:"1px solid rgba(74,144,217,0.2)",padding:"8px 12px",marginBottom:14}}>{cutPlayers.length} cut player(s) with {formatSal(cutPenaltyTotal)} in dead cap will be saved</div>}
           <div style={{display:"flex",gap:10,marginTop:14}}><RedBtn onClick={doSave} style={{background:"#2a6e2e"}}>Yes, Save</RedBtn><GhostBtn onClick={()=>setSaveOpen(false)}>Cancel</GhostBtn></div>
         </div>
       </Modal>
