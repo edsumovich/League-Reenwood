@@ -263,7 +263,9 @@ function usePlayerPool() {
   return { pool, loading, error };
 }
 
-const SEED = [
+const SEEDS = {
+  // Built-in starting rosters, keyed by franchise name.
+  "Puka Nacua Apology Tour": [
   {id:"s1", name:"Sam Howell", pos:"QB", team:"DAL", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
   {id:"s2", name:"Marcus Mariota", pos:"QB", team:"WAS", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
   {id:"s3", name:"Joe Milton", pos:"QB", team:"PHI", salary:500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
@@ -301,7 +303,81 @@ const SEED = [
   {id:"s35", name:"Phil Mafah", pos:"RB", team:"NYG", salary:500, years:4, rookie:false, taxi:true, ir:false, removed:false, starter:false},
   {id:"s36", name:"Isaiah Bond", pos:"WR", team:"CLE", salary:500, years:4, rookie:false, taxi:true, ir:false, removed:false, starter:false},
   {id:"s37", name:"Kaden Wetjen", pos:"WR", team:"PIT", salary:500, years:4, rookie:true, taxi:true, ir:false, removed:false, starter:false},
-];
+  ],
+  "Outsider Trading": [
+    {id:"o1", name:"Josh Allen", pos:"QB", team:"BUF", salary:32600, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o2", name:"Kirk Cousins", pos:"QB", team:"MIN", salary:700, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o3", name:"J.J. McCarthy", pos:"QB", team:"NYG", salary:2600, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o4", name:"Michael Penix Jr.", pos:"QB", team:"ATL", salary:900, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o5", name:"Anthony Richardson", pos:"QB", team:"IND", salary:500, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o6", name:"Deshaun Watson", pos:"QB", team:"CLE", salary:2200, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o7", name:"Jameis Winston", pos:"QB", team:"NYG", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o8", name:"Dallas Cowboys", pos:"TmQB", team:"DAL", salary:5100, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o9", name:"Kaelon Black", pos:"RB", team:"SF", salary:6300, years:4, rookie:true, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o10", name:"Isaiah Davis", pos:"RB", team:"NYJ", salary:800, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o11", name:"Chuba Hubbard", pos:"RB", team:"CAR", salary:10400, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o12", name:"Roschon Johnson", pos:"RB", team:"CHI", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o13", name:"Rhamondre Stevenson", pos:"RB", team:"NE", salary:6000, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o14", name:"Rachaad White", pos:"RB", team:"WAS", salary:6200, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o15", name:"Keon Coleman", pos:"WR", team:"BUF", salary:1100, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o16", name:"Josh Downs", pos:"WR", team:"KC", salary:8100, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o17", name:"Ted Hurst", pos:"WR", team:"TB", salary:3500, years:2, rookie:true, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o18", name:"CeeDee Lamb", pos:"WR", team:"DAL", salary:32100, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o19", name:"Konata Mumpfield", pos:"WR", team:"LAR", salary:500, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o20", name:"Wan'Dale Robinson", pos:"WR", team:"TEN", salary:8900, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o21", name:"Jalen Tolbert", pos:"WR", team:"MIA", salary:1100, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o22", name:"Jordyn Tyson", pos:"WR", team:"NO", salary:12100, years:3, rookie:true, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o23", name:"Dontayvion Wicks", pos:"WR", team:"PHI", salary:8100, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o24", name:"Antonio Williams", pos:"WR", team:"WAS", salary:3100, years:3, rookie:true, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o25", name:"Colston Loveland", pos:"TE", team:"CHI", salary:24600, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o26", name:"Trey McBride", pos:"TE", team:"ARI", salary:26500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o27", name:"Ja'Tavion Sanders", pos:"TE", team:"CAR", salary:800, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"o28", name:"Chris Brooks", pos:"RB", team:"GB", salary:2200, years:1, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"o29", name:"Jonathon Brooks", pos:"RB", team:"CAR", salary:8700, years:3, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"o30", name:"James Conner", pos:"RB", team:"ARI", salary:1600, years:1, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"o31", name:"Jalen Brooks", pos:"WR", team:"ARI", salary:500, years:1, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"o32", name:"David Njoku", pos:"TE", team:"LAC", salary:2800, years:1, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"o33", name:"Jarquez Hunter", pos:"RB", team:"NO", salary:600, years:2, rookie:false, taxi:true, ir:false, removed:false, starter:false},
+    {id:"o34", name:"Nicholas Singleton", pos:"RB", team:"TEN", salary:6200, years:3, rookie:true, taxi:true, ir:false, removed:false, starter:false},
+    {id:"o35", name:"Oscar Delp", pos:"TE", team:"NO", salary:3900, years:2, rookie:true, taxi:true, ir:false, removed:false, starter:false},
+  ],
+  "Dead Forever": [
+    {id:"d1", name:"Sam Darnold", pos:"QB", team:"SEA", salary:4200, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d2", name:"Drew Lock", pos:"QB", team:"SEA", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d3", name:"Tanner McKee", pos:"QB", team:"PHI", salary:500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d4", name:"Tyler Shough", pos:"QB", team:"NO", salary:3000, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d5", name:"Carolina Panthers", pos:"TmQB", team:"CAR", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d6", name:"Chase Brown", pos:"RB", team:"CIN", salary:22500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d7", name:"Jahmyr Gibbs", pos:"RB", team:"DET", salary:36500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d8", name:"Tyler Goodson", pos:"RB", team:"DAL", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d9", name:"Najee Harris", pos:"RB", team:"FA", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d10", name:"George Holani", pos:"RB", team:"SEA", salary:500, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d11", name:"Jeremiyah Love", pos:"RB", team:"ARI", salary:23500, years:4, rookie:true, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d12", name:"Samaje Perine", pos:"RB", team:"CIN", salary:2200, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d13", name:"Kenneth Walker III", pos:"RB", team:"KC", salary:24800, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d14", name:"A.J. Brown", pos:"WR", team:"NE", salary:19500, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d15", name:"Marquise Brown", pos:"WR", team:"PHI", salary:800, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d16", name:"Brandin Cooks", pos:"WR", team:"SF", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d17", name:"Darius Cooper", pos:"WR", team:"PHI", salary:500, years:2, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d18", name:"Justin Jefferson", pos:"WR", team:"MIN", salary:29000, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d19", name:"Dohnte Meyers", pos:"WR", team:"CIN", salary:1500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d20", name:"Jakobi Meyers", pos:"WR", team:"JAC", salary:9200, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d21", name:"Rashee Rice", pos:"WR", team:"KC", salary:18000, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d22", name:"Demarcus Robinson", pos:"WR", team:"SF", salary:600, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d23", name:"DeVonta Smith", pos:"WR", team:"PHI", salary:19900, years:4, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d24", name:"Greg Dulcich", pos:"TE", team:"MIA", salary:2800, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d25", name:"Elijah Higgins", pos:"TE", team:"ARI", salary:500, years:1, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d26", name:"Kenyon Sadiq", pos:"TE", team:"NYJ", salary:10500, years:4, rookie:true, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d27", name:"Dalton Schultz", pos:"TE", team:"HOU", salary:7500, years:3, rookie:false, taxi:false, ir:false, removed:false, starter:false},
+    {id:"d28", name:"Gardner Minshew", pos:"QB", team:"ARI", salary:800, years:1, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"d29", name:"Isiah Pacheco", pos:"RB", team:"DET", salary:4900, years:1, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"d30", name:"Will Shipley", pos:"RB", team:"PHI", salary:700, years:2, rookie:false, taxi:false, ir:true, removed:false, starter:false},
+    {id:"d31", name:"Carson Beck", pos:"QB", team:"ARI", salary:500, years:3, rookie:true, taxi:true, ir:false, removed:false, starter:false},
+    {id:"d32", name:"Bryce Lance", pos:"WR", team:"NO", salary:500, years:4, rookie:true, taxi:true, ir:false, removed:false, starter:false},
+    {id:"d33", name:"Matthew Hibner", pos:"TE", team:"BAL", salary:500, years:4, rookie:true, taxi:true, ir:false, removed:false, starter:false},
+    {id:"d34", name:"Seydou Traore", pos:"TE", team:"MIA", salary:500, years:3, rookie:true, taxi:true, ir:false, removed:false, starter:false},
+  ],
+};
 
 // Net Cap Hit column = (salary × years × 0.5) - salary  [can be negative]
 const calcNetCapHit = p => Math.round((p.salary||0)*(p.years||0)*0.5 - (p.salary||0));
@@ -318,9 +394,9 @@ const formatSal = v => {
 };
 
 const POS_COLOR = { QB:"#ff7a7a", TmQB:"#ffb347", RB:"#56ccf2", WR:"#c3b1e1", TE:"#77dd77" };
-const SEED_VERSION = "v12"; // bump when the built-in roster below changes
-const SEED_TEAM    = "Puka Nacua Apology Tour"; // the franchise that starts with the built-in roster
-const SALARY_ADJUSTMENTS = { "Puka Nacua Apology Tour": 500 }; // MFL "Salary Adjustments" — counted as a cap penalty
+// Bump a franchise's version to reload its built-in roster once on each device.
+const SEED_VERSIONS = { "Puka Nacua Apology Tour": "v12", "Outsider Trading": "v1", "Dead Forever": "v1" };
+const SALARY_ADJUSTMENTS = { "Puka Nacua Apology Tour": 500, "Dead Forever": 1800 }; // MFL "Salary Adjustments" — counted as a cap penalty
 const savedKey      = t => `rw_saved_${t.toLowerCase().replace(/\s+/g,"_")}`;
 const watchKey      = t => `rw_watch_${t.toLowerCase().replace(/\s+/g,'_')}`;
 const savedWatchKey = t => `rw_savedwatch_${t.toLowerCase().replace(/\s+/g,'_')}`;
@@ -620,12 +696,13 @@ function App() {
     const team = (franchiseName || "Guest").trim();
     setLoginErr("");
 
-    // The built-in roster belongs to SEED_TEAM only. When SEED_VERSION changes it is
-    // reloaded once for that franchise; the watch list and cut list are left alone.
-    if (team === SEED_TEAM && localStorage.getItem(versionKey(team)) !== SEED_VERSION) {
+    // Franchises with a built-in roster (SEEDS) reload it once whenever their version
+    // changes; the watch list and cut list are left alone.
+    const seed = SEEDS[team];
+    if (seed && localStorage.getItem(versionKey(team)) !== SEED_VERSIONS[team]) {
       localStorage.removeItem(savedKey(team));
       localStorage.removeItem(workingKey(team));
-      localStorage.setItem(versionKey(team), SEED_VERSION);
+      localStorage.setItem(versionKey(team), SEED_VERSIONS[team]);
     }
 
     const rawS  = localStorage.getItem(savedKey(team));
@@ -634,7 +711,7 @@ function App() {
     const rawWL = localStorage.getItem(watchKey(team));
     const rawSW = localStorage.getItem(savedWatchKey(team));
 
-    const startingRoster = team === SEED_TEAM ? SEED.map(p=>({...p})) : [];
+    const startingRoster = seed ? seed.map(p=>({...p})) : [];
     const sv = rawS ? JSON.parse(rawS) : startingRoster;
     const wp = rawW ? JSON.parse(rawW) : sv.map(p=>({...p}));
     const cp = rawC ? JSON.parse(rawC) : [];
